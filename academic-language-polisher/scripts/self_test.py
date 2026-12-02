@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from finalize_polish import export_docx
+
 
 def main(argv: list[str] | None = None) -> int:
     parser_args = argparse.ArgumentParser(description=__doc__)
@@ -200,6 +202,26 @@ def main(argv: list[str] | None = None) -> int:
             stderr=subprocess.STDOUT,
         )
         bad_result = json.loads((bad_output / "result.json").read_text(encoding="utf-8"))
+        from docx import Document
+
+        source_docx = root / "source.docx"
+        source_document = Document()
+        source_document.add_heading("Results", level=1)
+        source_document.add_paragraph("The original sentence may be unclear.")
+        source_document.save(source_docx)
+        target_docx = root / "polished.docx"
+        docx_export = export_docx(
+            source_docx,
+            [
+                {
+                    "paragraph_index": 2,
+                    "sentence_index": 1,
+                    "polished_text": "The revised sentence is clear.",
+                }
+            ],
+            target_docx,
+        )
+        exported_document = Document(target_docx)
         checks = {
             "coverage": result["verification"]["checks"]["coverage"],
             "source_integrity": result["verification"]["checks"]["source_integrity"],
@@ -214,6 +236,9 @@ def main(argv: list[str] | None = None) -> int:
             == json.loads(case_path.read_text(encoding="utf-8"))["output_contract"],
             "citation_removal_detected": bad_finalized.returncode == 1
             and not bad_result["verification"]["checks"]["protected_tokens"],
+            "editable_docx": docx_export.get("status") == "success"
+            and "revised sentence is clear"
+            in "\n".join(paragraph.text for paragraph in exported_document.paragraphs).lower(),
         }
         print(json.dumps({"self_test": checks}, ensure_ascii=False, indent=2))
         return 0 if all(checks.values()) else 1

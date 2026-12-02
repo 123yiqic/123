@@ -341,15 +341,47 @@ def parse_json_references(value: Any, source_path: str) -> list[dict[str, Any]]:
             authors = value.get("authors") or value.get("author") or value.get("作者") or []
             if isinstance(authors, str):
                 authors = [part.strip() for part in re.split(r";|,", authors) if part.strip()]
+            elif isinstance(authors, list):
+                authors = [
+                    (
+                        " ".join(
+                            part
+                            for part in (
+                                item.get("given", ""),
+                                item.get("family", ""),
+                            )
+                            if part
+                        )
+                        if isinstance(item, dict)
+                        else str(item)
+                    )
+                    for item in authors
+                ]
+            year = value.get("year") or value.get("date") or ""
+            issued = value.get("issued")
+            if not year and isinstance(issued, dict):
+                date_parts = issued.get("date-parts", [])
+                if date_parts and date_parts[0]:
+                    year = str(date_parts[0][0])
+            csl_type = str(value.get("type") or "").lower()
+            entry_type = {
+                "article-journal": "journal_article",
+                "book": "book",
+                "chapter": "chapter",
+                "paper-conference": "conference_paper",
+                "thesis": "thesis",
+                "dataset": "dataset",
+                "report": "report",
+            }.get(csl_type, "journal_article" if value.get("journal") or value.get("container-title") else "other")
             records.append(
                 {
                     "source_key": str(value.get("id") or value.get("key") or f"json-{len(records)+1}"),
                     "source_path": source_path,
                     "source_format": "json",
-                    "entry_type": "journal_article" if value.get("journal") else "other",
+                    "entry_type": entry_type,
                     "title": str(title),
                     "authors": authors,
-                    "year": str(value.get("year") or value.get("date") or ""),
+                    "year": str(year),
                     "journal": str(value.get("journal") or value.get("container-title") or ""),
                     "volume": str(value.get("volume") or ""),
                     "issue": str(value.get("issue") or ""),

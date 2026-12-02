@@ -8,6 +8,8 @@ import datetime as dt
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -146,6 +148,73 @@ def change_log_markdown(segments: list[dict[str, Any]]) -> str:
             lines.append("- **Uncertainty:** " + "; ".join(segment["uncertainty"]))
         lines.append("")
     return "\n".join(lines)
+
+
+def export_docx(
+    source_path: Path, segments: list[dict[str, Any]], output_path: Path
+) -> dict[str, Any]:
+    """Clone the source DOCX and replace non-empty paragraph text in order."""
+    try:
+        from docx import Document
+    except ImportError:
+        return {"status": "unavailable", "error": "python-docx is not installed"}
+    if source_path.suffix.lower() != ".docx" or not source_path.is_file():
+        return {"status": "not_applicable"}
+    document = Document(str(source_path))
+    paragraphs = [paragraph for paragraph in document.paragraphs if paragraph.text.strip()]
+    grouped: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for segment in segments:
+        grouped[int(segment.get("paragraph_index") or 0)].append(segment)
+    replaced = 0
+    for paragraph_index, values in sorted(grouped.items()):
+        if paragraph_index < 1 or paragraph_index > len(paragraphs):
+            continue
+        replacement = " ".join(
+            item["polished_text"]
+            for item in sorted(values, key=lambda item: item.get("sentence_index", 0))
+        )
+        paragraph = paragraphs[paragraph_index - 1]
+        if paragraph.runs:
+            paragraph.runs[0].text = replacement
+            for run in paragraph.runs[1:]:
+                run.text = ""
+        else:
+            paragraph.add_run(replacement)
+        replaced += 1
+    document.save(str(output_path))
+    preview_status = "unavailable"
+    for command in ("soffice", "libreoffice"):
+        executable = shutil.which(command)
+        if not executable:
+            continue
+        try:
+            completed = subprocess.run(
+                [
+                    executable,
+                    "--headless",
+                    "--convert-to",
+                    "pdf",
+                    "--outdir",
+                    str(output_path.parent),
+                    str(output_path),
+                ],
+                check=False,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                timeout=120,
+            )
+            if completed.returncode == 0:
+                preview_status = "pdf"
+                break
+        except Exception:
+            continue
+    return {
+        "status": "success",
+        "path": str(output_path.name),
+        "paragraphs_replaced": replaced,
+        "preview_status": preview_status,
+    }
 
 
 def infer_contract_values(
@@ -413,6 +482,16 @@ def main(argv: list[str] | None = None) -> int:
     (output_dir / "change_log.md").write_text(
         change_log_markdown(segments), encoding="utf-8"
     )
+    docx_export = {"status": "not_applicable"}
+    for source in sources:
+        source_path = Path(str(source.get("path", "")))
+        if source_path.suffix.lower() == ".docx" and source_path.is_file():
+            docx_export = export_docx(
+                source_path, segments, output_dir / "polished.docx"
+            )
+            break
+    result["editable_docx"] = docx_export
+    write_json(output_dir / "result.json", result)
     print(
         json.dumps(
             {

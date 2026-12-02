@@ -169,6 +169,9 @@ def main(argv: list[str] | None = None) -> int:
                         "section_notes": "array in source order",
                         "knowledge_points": "evidence-linked array",
                     },
+                    "questions": [
+                        "What diffusion coefficient was reported for the main experiment?"
+                    ],
                 }
             ),
             encoding="utf-8",
@@ -302,6 +305,20 @@ def main(argv: list[str] | None = None) -> int:
                     "uncertainty": [],
                 },
             ],
+            "questions": [
+                {
+                    "question_id": "q001",
+                    "answer": "The reported diffusion coefficient was 2.5 × 10^-5 m2 s-1.",
+                    "status": "answered",
+                    "evidence": [
+                        {
+                            "block_id": evidence["finding"]["block_id"],
+                            "quote": phrases["finding"],
+                        }
+                    ],
+                    "uncertainty": [],
+                }
+            ],
         }
         for section in structure:
             section_blocks = [blocks[block_id] for block_id in section["block_ids"]]
@@ -410,6 +427,7 @@ def main(argv: list[str] | None = None) -> int:
             "quotes_exact": result["verification"]["checks"]["quotes_exact"],
             "numbers_supported": result["verification"]["checks"]["numbers_supported"],
             "knowledge_points": result["verification"]["checks"]["knowledge_points_present"],
+            "questions_answered": result["verification"]["checks"]["questions_answered"],
             "contract_preserved": result["output_contract"]
             == json.loads(case.read_text(encoding="utf-8"))["output_contract"],
             "markdown_written": (output / "notes.md").is_file(),

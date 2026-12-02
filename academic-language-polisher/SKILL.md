@@ -2,7 +2,7 @@
 name: academic-language-polisher
 description: Polish academic manuscripts and sections sentence by sentence while preserving claims, limitations, numbers, units, citations, formulas, and terminology. Use for grammar, syntax, academic tone, terminology consistency, Chinese-English expression quality, and auditable revision logs; do not use for ungrounded rewriting or summaries.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/prepare_polish.py"
 ---
 
@@ -64,6 +64,7 @@ Read [references/style_guide.md](references/style_guide.md) for register-specifi
 
 - `result.json`: polished text, sentence records, change log, glossary, verification, sources, and contract fields;
 - `polished.md` and `polished.txt`: complete edited manuscript;
+- `polished.docx`: editable Word copy for DOCX input when `python-docx` is installed;
 - `change_log.md`: reviewer-facing sentence comparisons and rationales;
 - `changes.json`: machine-readable revision records;
 - `verification.json`: protected-token, relation, terminology, and log checks.

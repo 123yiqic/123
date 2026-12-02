@@ -2,7 +2,7 @@
 name: academic-citation-manager
 description: Manage scientific manuscript citations and bibliographies by parsing real drafts and reference libraries, inserting or updating citation groups, deduplicating records, renumbering by first appearance, converting styles, and synchronizing the manuscript with its bibliography. Use for BibTeX, RIS, EndNote, JSON reference management, citation auditing, and reference-list repair.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/prepare_citations.py"
 ---
 
@@ -73,6 +73,7 @@ Read [references/reference_schema.md](references/reference_schema.md) for the wo
 - `references.json`: canonical cited references;
 - `references.bib` and `references.ris`: editable library exports;
 - `citation_changes.json`: inserted, removed, reordered, merged, or reformatted citation records;
+- `citation_audit.md` and `references.formatted.md`: sentence-to-record mapping and target-style bibliography;
 - `verification.json`: unresolved targets, duplicates, metadata, numbering, and synchronization checks.
 
 ## Minimal Example

@@ -78,6 +78,18 @@ def main(argv: list[str] | None = None) -> int:
             new_points.append(point)
             point_map[point["point_id"]] = point
     work["knowledge_points"] = list(point_map.values())
+    question_map = {
+        item.get("question_id"): item for item in work.get("questions", [])
+    }
+    unknown_questions = []
+    for item in patch.get("questions", []):
+        question_id = item.get("question_id")
+        if question_id not in question_map:
+            unknown_questions.append(str(question_id))
+            continue
+        question_map[question_id].update(item)
+    work["questions"] = list(question_map.values())
+    unknown_sections = unknown_sections + unknown_questions
     if patch.get("uncertainties"):
         work.setdefault("uncertainties", []).extend(patch["uncertainties"])
     if patch.get("contract_values") and isinstance(patch["contract_values"], dict):
@@ -92,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     if unknown_sections:
         print(
             json.dumps(
-                {"status": "rejected", "unknown_sections": unknown_sections},
+                {"status": "rejected", "unknown_ids": unknown_sections},
                 ensure_ascii=False,
                 indent=2,
             )

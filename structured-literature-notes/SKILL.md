@@ -2,7 +2,7 @@
 name: structured-literature-notes
 description: Convert a real scientific paper into section-aligned, evidence-linked paper cards, section notes, and reusable knowledge points. Use for literature summaries, structured reading notes, paper cards, evidence extraction, or searchable research notes; do not use when the user only wants a generic abstract-level synopsis.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/build_notes.py"
 ---
 
@@ -24,22 +24,23 @@ Create notes that preserve the paper's own section order and argument structure.
 3. Inspect `/app/output/paper_structure.json`, `/app/output/note_candidates.json`, `/app/output/note_work.json`, and `/app/output/notes.md`. Follow the paper's section order; do not force it into a generic template.
 4. Complete `paper_card` in `note_work.json` with these fields: title, research question, data, methods, main findings, limitations, and conclusions. Record methods conditions, data boundaries, and claim qualifiers rather than only high-level topics.
 5. Complete every section note. A section summary should explain the role that section plays in the paper's argument and preserve transitions to the next section. References or acknowledgments may use `status: excluded`.
-6. Create concise `knowledge_points` for concepts, variables, methods, findings, limitations, and conclusions. Each statement must cite one or more exact `block_id` values. A numeric value in a note must occur in a cited source block.
-7. For a long paper, apply batches rather than editing the whole work file:
+6. Answer every task question in the work file's `questions` array. Mark supported answers `answered` with block evidence; use `not_reported`, `cannot_determine`, or `conflicting_evidence` instead of guessing.
+7. Create concise `knowledge_points` for concepts, variables, methods, findings, limitations, and conclusions. Each statement must cite one or more exact `block_id` values. A numeric value in a note must occur in a cited source block.
+8. For a long paper, apply batches rather than editing the whole work file:
 
    ```bash
    python3 /skills/weekly-skill/scripts/apply_notes.py \
      --work /app/output/note_work.json --patch note-batch-01.json
    ```
 
-8. Finalize and validate:
+9. Finalize and validate:
 
    ```bash
    python3 /skills/weekly-skill/scripts/finalize_notes.py \
      --case /input/case.json --output /app/output
    ```
 
-9. Fix validation errors and rerun. Warnings produce `partial` and must remain visible.
+10. Fix validation errors and rerun. Warnings produce `partial` and must remain visible.
 
 ## Evidence Rules
 
@@ -58,6 +59,7 @@ The final `result.json` preserves the original `output_contract` and contains:
 - `paper_card`: comparable high-level fields with evidence;
 - `section_notes`: every original section, its role, summary, claims, and evidence;
 - `knowledge_points`: reusable atomic notes with types and evidence;
+- `questions`: every task question with answer status and cited evidence;
 - `evidence_index`: block, page, bbox, section, and text checksum;
 - `verification`: coverage, quote, section-order, evidence, and numeric-support checks;
 - `sources`, `uncertainties`, and `changes`.

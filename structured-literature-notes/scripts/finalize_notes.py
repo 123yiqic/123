@@ -194,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         "paper_card_complete": True,
         "section_coverage": True,
         "knowledge_points_present": True,
+        "questions_answered": True,
         "evidence_resolves": True,
         "quotes_exact": True,
         "numbers_supported": True,
@@ -390,6 +391,46 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
 
+    questions_result: list[dict[str, Any]] = []
+    for question in work.get("questions", []):
+        question_id = question.get("question_id")
+        answer = str(question.get("answer") or "").strip()
+        question_status = question.get("status", "pending")
+        if question_status == "pending" or not answer:
+            checks["questions_answered"] = False
+            errors.append({"code": "question_unanswered", "question_id": question_id})
+        if question_status not in {
+            "answered",
+            "not_reported",
+            "cannot_determine",
+            "conflicting_evidence",
+        }:
+            checks["questions_answered"] = False
+            errors.append(
+                {
+                    "code": "question_status_invalid",
+                    "question_id": question_id,
+                    "status": question_status,
+                }
+            )
+        evidence_ids = evidence_block_ids(question.get("evidence", []))
+        if question_status == "answered" and not evidence_ids:
+            checks["questions_answered"] = False
+            errors.append(
+                {"code": "question_answer_without_evidence", "question_id": question_id}
+            )
+        for block_id in evidence_ids:
+            if block_id not in blocks:
+                checks["questions_answered"] = False
+                errors.append(
+                    {
+                        "code": "question_evidence_unknown",
+                        "question_id": question_id,
+                        "block_id": block_id,
+                    }
+                )
+        questions_result.append(question)
+
     status = "success" if not errors and not warnings else "partial"
     contract = case.get("output_contract", {}) if isinstance(case, dict) else {}
     contract_values = infer_contract_values(
@@ -445,6 +486,7 @@ def main(argv: list[str] | None = None) -> int:
         "paper_card": paper_card,
         "section_notes": final_sections,
         "knowledge_points": reviewed_points,
+        "questions": questions_result,
         "evidence_index": evidence_index,
         "sources": prior.get("sources", []),
         "verification": {

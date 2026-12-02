@@ -218,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     units = work.get("units", [])
     occurrence_order: list[str] = []
     citation_changes: list[dict[str, Any]] = []
+    citation_audit: list[dict[str, Any]] = []
     for unit in units:
         annotated = str(unit.get("annotated_text") or unit.get("text_template") or "")
         if unit.get("status") == "pending":
@@ -252,6 +253,29 @@ def main(argv: list[str] | None = None) -> int:
                     }
                 )
                 continue
+            if (
+                (group.get("status") in {"inserted", "new"} or not group.get("original_marker"))
+                and not str(group.get("rationale") or "").strip()
+            ):
+                checks["citation_groups"] = False
+                errors.append(
+                    {
+                        "code": "new_citation_without_rationale",
+                        "unit_id": unit.get("unit_id"),
+                        "group_id": group_id,
+                    }
+                )
+            citation_audit.append(
+                {
+                    "unit_id": unit.get("unit_id"),
+                    "group_id": group_id,
+                    "sentence": unit.get("source_text", ""),
+                    "original_marker": group.get("original_marker", ""),
+                    "reference_ids": group.get("reference_ids", []),
+                    "rationale": group.get("rationale", ""),
+                    "status": group.get("status"),
+                }
+            )
             for ref_id in group.get("reference_ids", []):
                 if ref_id not in reference_map:
                     checks["citation_targets"] = False
@@ -435,6 +459,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     (output_dir / "references.ris").write_text(
         to_ris(result["references"]), encoding="utf-8"
+    )
+    (output_dir / "citation_audit.md").write_text(
+        "# Citation Audit\n\n"
+        + "\n".join(
+            f"- `{item['unit_id']}` / `{item['group_id']}` → "
+            f"{', '.join(item['reference_ids'])} — {item.get('rationale') or 'existing citation'}"
+            for item in citation_audit
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (output_dir / "references.formatted.md").write_text(
+        "\n\n".join(bibliography) + "\n", encoding="utf-8"
     )
     print(
         json.dumps(

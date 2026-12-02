@@ -12,4 +12,4 @@ python3 scripts/apply_polish.py --work /app/output/polish_work.json \
 python3 scripts/finalize_polish.py --case /input/case.json --output /app/output
 ```
 
-The result includes the complete polished manuscript, sentence-by-sentence comparison, a change log with rationales, a terminology table, protected-token verification, and source mapping. Input formats include text, Markdown, LaTeX, JSON text fields, and DOCX paragraph extraction.
+The result includes the complete polished manuscript, sentence-by-sentence comparison, a change log with rationales, a terminology table, protected-token verification, and source mapping. Input formats include text, Markdown, LaTeX, JSON text fields, and DOCX paragraph extraction. DOCX sources also receive an editable `polished.docx` when `python-docx` is installed.

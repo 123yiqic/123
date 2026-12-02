@@ -109,6 +109,36 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def collect_questions(value: Any, task_text: str) -> list[str]:
+    questions: list[str] = []
+
+    def walk(item: Any) -> None:
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if key.lower() in {"question", "questions", "task", "tasks", "query", "prompt"}:
+                    if isinstance(child, str) and child.strip():
+                        questions.append(child.strip())
+                    elif isinstance(child, list):
+                        for entry in child:
+                            if isinstance(entry, str) and entry.strip():
+                                questions.append(entry.strip())
+                            else:
+                                walk(entry)
+                else:
+                    walk(child)
+        elif isinstance(item, list):
+            for child in item:
+                walk(child)
+
+    walk(value)
+    for line in task_text.splitlines():
+        stripped = line.strip(" -*\t")
+        if stripped.endswith(("?", "？")) or re.match(r"^(?:\d+[.)]|[-*])\s+", line):
+            if stripped:
+                questions.append(stripped)
+    return list(dict.fromkeys(questions))
+
+
 def sentence_spans(text: str) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
     cursor = 0
@@ -293,6 +323,7 @@ def work_draft(
     sections: list[dict[str, Any]],
     candidates: list[dict[str, Any]],
     parse_result: dict[str, Any],
+    questions: list[str],
 ) -> dict[str, Any]:
     block_map = {
         block["block_id"]: block
@@ -348,6 +379,17 @@ def work_draft(
                 "uncertainty": [],
             }
             for index, candidate in enumerate(candidates[:80], start=1)
+        ],
+        "questions": [
+            {
+                "question_id": f"q{index:03d}",
+                "question": question,
+                "answer": "",
+                "status": "pending",
+                "evidence": [],
+                "uncertainty": [],
+            }
+            for index, question in enumerate(questions, start=1)
         ],
         "uncertainties": list(parse_result.get("uncertainties", [])),
         "contract_values": {},
@@ -520,7 +562,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sections, blocks = sectionize(parse_result)
     candidates = extract_candidates(sections, blocks)
-    work = work_draft(case_id, sections, candidates, parse_result)
+    questions = collect_questions(case, task_text)
+    work = work_draft(case_id, sections, candidates, parse_result, questions)
     write_json(output_dir / "paper_structure.json", sections)
     write_json(output_dir / "note_candidates.json", candidates)
     write_json(output_dir / "note_work.json", work)
