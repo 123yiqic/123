@@ -1,0 +1,4 @@
+interface:
+  display_name: "Academic Citation Manager"
+  short_description: "Synchronize citations, numbering, and bibliographies"
+  default_prompt: "Audit and update the manuscript citations using only the supplied reference library, deduplicate records, and synchronize the final bibliography."

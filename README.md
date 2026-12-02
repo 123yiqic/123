@@ -40,6 +40,12 @@ Path: `academic-language-polisher/`
 
 Produces complete sentence-aligned academic revisions with a persistent glossary, preserved claims and protected source tokens, and a traceable change log.
 
+### Academic citation manager
+
+Path: `academic-citation-manager/`
+
+Audits citations and reference libraries, merges duplicate records, updates numbering, formats citations, and keeps the manuscript and bibliography synchronized.
+
 ## Validation
 
 Each skill contains a `SKILL.md`, executable scripts, reference documentation, and a reproducible self-test. Run a skill's `scripts/self_test.py` after installing its Python requirements.
