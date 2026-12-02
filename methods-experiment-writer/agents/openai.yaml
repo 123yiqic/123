@@ -1,0 +1,4 @@
+interface:
+  display_name: "Methods Experiment Writer"
+  short_description: "Write reproducible methods from real experiment evidence"
+  default_prompt: "Write the methods and experimental setup using only evidence from the supplied code, config, logs, data descriptions, and manuscript."
