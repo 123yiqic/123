@@ -2,7 +2,7 @@
 name: nanopublication-claims
 description: Convert real scientific papers into atomic, verifiable claims with exact evidence fragments, source provenance, controlled relation types, and machine-readable JSON/JSON-LD/Turtle nanopublications. Use when extracting assertions, evidence alignment, provenance chains, or nanopublication-style knowledge units; do not use for ungrounded paragraph summaries.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/build_nanopubs.py"
 ---
 
@@ -22,6 +22,7 @@ Create small scientific assertions that can be independently checked. Candidate 
 
    Add `--password`, `--ocr force`, or `--max-pages` only when required.
 3. Inspect `/app/output/claim_candidates.json`, `/app/output/claim_work.json`, `/app/output/publication.json`, and `/app/output/claims.md`. Correct the publication metadata from the actual source when needed.
+   The preparation step also records any explicit claim-count requirement in `claim_work.json.requirements`; finalization rejects a short claim set.
 4. Convert each selected sentence into one independently verifiable assertion. Each assertion must have:
 
    - `statement`: one proposition;

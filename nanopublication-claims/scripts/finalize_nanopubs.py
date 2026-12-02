@@ -360,9 +360,23 @@ def main(argv: list[str] | None = None) -> int:
         for claim in work.get("claims", [])
         if claim.get("status") not in {"candidate", "skipped"}
     ]
-    if len(claims) < 3:
+    minimum_claims = max(
+        3,
+        int(
+            work.get("requirements", {}).get("minimum_claim_count")
+            or work.get("requirements", {}).get("target_claim_count")
+            or 3
+        ),
+    )
+    if len(claims) < minimum_claims:
         checks["claim_count"] = False
-        errors.append({"code": "too_few_claims", "count": len(claims), "required": 3})
+        errors.append(
+            {
+                "code": "too_few_claims",
+                "count": len(claims),
+                "required": minimum_claims,
+            }
+        )
     for index, claim in enumerate(claims, start=1):
         label = f"claim[{index}]"
         assertion = claim.get("assertion", {})

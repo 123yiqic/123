@@ -235,12 +235,17 @@ def work_draft(
     case_id: str,
     publication: dict[str, Any],
     candidates: list[dict[str, Any]],
+    target_claim_count: int | None,
 ) -> dict[str, Any]:
     return {
         "schema": "nanopublication-claim-work/v1",
         "case_id": case_id,
         "publication": publication,
         "claims": [claim_template(candidate) for candidate in candidates],
+        "requirements": {
+            "target_claim_count": target_claim_count,
+            "minimum_claim_count": target_claim_count or 3,
+        },
         "global_uncertainties": [],
         "contract_values": {},
         "revision_notes": [],
@@ -405,7 +410,13 @@ def main(argv: list[str] | None = None) -> int:
 
     publication = publication_metadata(case, task_text, parse_result)
     candidates = claim_candidates(parse_result)
-    work = work_draft(case_id, publication, candidates)
+    count_match = re.search(
+        r"(?:至少|不少于|at\s+least|no\s+fewer\s+than)\s*(\d+)\s*(?:条|个)?\s*(?:断言|claims?)",
+        task_text,
+        re.I,
+    )
+    target_claim_count = int(count_match.group(1)) if count_match else None
+    work = work_draft(case_id, publication, candidates, target_claim_count)
     write_json(output_dir / "publication.json", publication)
     write_json(output_dir / "claim_candidates.json", candidates)
     write_json(output_dir / "claim_work.json", work)
