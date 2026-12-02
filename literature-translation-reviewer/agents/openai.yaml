@@ -1,0 +1,4 @@
+interface:
+  display_name: "Literature Translation Reviewer"
+  short_description: "Translate papers with a fixed glossary and bilingual QA"
+  default_prompt: "Translate the supplied paper into evidence-linked bilingual units, enforce terminology, and validate protected content."

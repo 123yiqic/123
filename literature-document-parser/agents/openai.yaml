@@ -1,0 +1,4 @@
+interface:
+  display_name: "Literature Document Parser"
+  short_description: "Parse papers into cited, page-addressable evidence"
+  default_prompt: "Parse the supplied PDF and answer the case questions with block- and page-level evidence."

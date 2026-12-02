@@ -1,0 +1,4 @@
+interface:
+  display_name: "Structured Literature Notes"
+  short_description: "Build section-aligned, evidence-linked paper notes"
+  default_prompt: "Create a complete paper card, section notes, and reusable knowledge points from the supplied PDF with exact evidence anchors."
