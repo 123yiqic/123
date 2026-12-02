@@ -21,7 +21,7 @@ from graph_core import (
 )
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 
 
 def utc_now() -> str:

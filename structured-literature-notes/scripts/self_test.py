@@ -177,7 +177,10 @@ def main(argv: list[str] | None = None) -> int:
             encoding="utf-8",
         )
         task.write_text(
-            "请按论文原章节制作结构化笔记，包含研究问题、数据、方法、发现、局限和结论，并给出精确证据。",
+            "请按论文原章节制作结构化笔记，包含研究问题、数据、方法、发现、局限和结论，并给出精确证据。\n"
+            "1. 阅读论文原文。\n"
+            "2. 按原章节顺序整理笔记。\n"
+            "3. 为关键结论附上精确证据。",
             encoding="utf-8",
         )
         scripts = Path(__file__).resolve().parent
@@ -428,6 +431,7 @@ def main(argv: list[str] | None = None) -> int:
             "numbers_supported": result["verification"]["checks"]["numbers_supported"],
             "knowledge_points": result["verification"]["checks"]["knowledge_points_present"],
             "questions_answered": result["verification"]["checks"]["questions_answered"],
+            "workflow_steps_not_questions": len(work.get("questions", [])) == 1,
             "contract_preserved": result["output_contract"]
             == json.loads(case.read_text(encoding="utf-8"))["output_contract"],
             "markdown_written": (output / "notes.md").is_file(),

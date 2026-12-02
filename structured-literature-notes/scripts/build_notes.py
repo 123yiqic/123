@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 CARD_FIELDS = [
     "title",
     "research_question",
@@ -109,19 +109,46 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+QUESTION_CUE_RE = re.compile(
+    r"\b(?:what|which|how|why|when|where|who|list|identify|extract|"
+    r"summari[sz]e|compare|state|report)\b|"
+    r"(?:什么|哪些|如何|为何|为什么|是否|总结|概述|提取|列出|比较|说明)",
+    re.IGNORECASE,
+)
+
+
 def collect_questions(value: Any, task_text: str) -> list[str]:
     questions: list[str] = []
+
+    def looks_like_question(text: str) -> bool:
+        stripped = text.strip()
+        return stripped.endswith(("?", "？")) or bool(QUESTION_CUE_RE.search(stripped))
+
+    def add_text(text: str, require_cue: bool) -> None:
+        stripped = text.strip(" -*\t")
+        if stripped and (not require_cue or looks_like_question(stripped)):
+            questions.append(stripped)
 
     def walk(item: Any) -> None:
         if isinstance(item, dict):
             for key, child in item.items():
-                if key.lower() in {"question", "questions", "task", "tasks", "query", "prompt"}:
+                lower = key.lower()
+                if lower in {"question", "questions", "query"}:
                     if isinstance(child, str) and child.strip():
-                        questions.append(child.strip())
+                        add_text(child, require_cue=False)
                     elif isinstance(child, list):
                         for entry in child:
                             if isinstance(entry, str) and entry.strip():
-                                questions.append(entry.strip())
+                                add_text(entry, require_cue=False)
+                            else:
+                                walk(entry)
+                elif lower in {"task", "tasks", "prompt"}:
+                    if isinstance(child, str):
+                        add_text(child, require_cue=True)
+                    elif isinstance(child, list):
+                        for entry in child:
+                            if isinstance(entry, str):
+                                add_text(entry, require_cue=True)
                             else:
                                 walk(entry)
                 else:
@@ -132,10 +159,7 @@ def collect_questions(value: Any, task_text: str) -> list[str]:
 
     walk(value)
     for line in task_text.splitlines():
-        stripped = line.strip(" -*\t")
-        if stripped.endswith(("?", "？")) or re.match(r"^(?:\d+[.)]|[-*])\s+", line):
-            if stripped:
-                questions.append(stripped)
+        add_text(line, require_cue=True)
     return list(dict.fromkeys(questions))
 
 

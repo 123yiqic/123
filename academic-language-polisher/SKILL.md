@@ -2,7 +2,7 @@
 name: academic-language-polisher
 description: Polish academic manuscripts and sections sentence by sentence while preserving claims, limitations, numbers, units, citations, formulas, and terminology. Use for grammar, syntax, academic tone, terminology consistency, Chinese-English expression quality, and auditable revision logs; do not use for ungrounded rewriting or summaries.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   entrypoint: "scripts/prepare_polish.py"
 ---
 
@@ -47,6 +47,8 @@ Return both a complete polished manuscript and a sentence-level change log. Impr
 
 9. Repair validation errors and rerun. A `partial` result must identify the unresolved segment and reason.
 
+10. Perform an independent read-back before delivery. Compare every revised sentence with its source for claim scope, hedging, negation, comparison direction, quantity, citation, and cross-reference. If an edit cannot be defended at sentence level, restore the source wording and record the unresolved issue.
+
 ## Editing Rules
 
 - Do not add claims, mechanisms, evidence, comparisons, or implications absent from the source.
@@ -68,6 +70,8 @@ Read [references/style_guide.md](references/style_guide.md) for register-specifi
 - `change_log.md`: reviewer-facing sentence comparisons and rationales;
 - `changes.json`: machine-readable revision records;
 - `verification.json`: protected-token, relation, terminology, and log checks.
+
+The polished manuscript, sentence records, change log, and contract values must describe the same final text. DOCX input additionally requires an editable `polished.docx` when `python-docx` is available; never claim an export that was not produced.
 
 ## Minimal Example
 

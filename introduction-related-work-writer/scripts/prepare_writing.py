@@ -21,7 +21,7 @@ from citation_core import (
 )
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 TEXT_SUFFIXES = {".md", ".markdown", ".txt", ".tex", ".json", ".docx"}
 REFERENCE_NAMES = ("reference", "bibliograph", "library")
 LIMITATION_CUE = re.compile(

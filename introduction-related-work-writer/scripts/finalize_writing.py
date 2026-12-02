@@ -14,7 +14,7 @@ from typing import Any
 from citation_core import format_reference, load_json, render_citation, write_json
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 TOKEN_RE = re.compile(r"\[\[CITE:([A-Za-z0-9_-]+)\]\]")
 NUMBER_RE = re.compile(r"(?<![A-Za-z])\d+(?:[.,]\d+)?(?:\s*[×x]\s*10\^?[-+]?\d+)?")
 

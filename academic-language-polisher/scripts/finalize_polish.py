@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 NUMBER_UNIT_RE = re.compile(
     r"(?<![A-Za-z])\d+(?:[.,]\d+)?(?:\s*[×x]\s*10\^?[-+]?\d+)?"
     r"(?:\s*(?:%|‰|°C|°F|K|Pa|kPa|MPa|GPa|mM|μM|nM|mol|mmol|kg|mg|μg|"

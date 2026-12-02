@@ -2,7 +2,7 @@
 name: structured-literature-notes
 description: Convert a real scientific paper into section-aligned, evidence-linked paper cards, section notes, and reusable knowledge points. Use for literature summaries, structured reading notes, paper cards, evidence extraction, or searchable research notes; do not use when the user only wants a generic abstract-level synopsis.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   entrypoint: "scripts/build_notes.py"
 ---
 
@@ -25,6 +25,8 @@ Create notes that preserve the paper's own section order and argument structure.
 4. Complete `paper_card` in `note_work.json` with these fields: title, research question, data, methods, main findings, limitations, and conclusions. Record methods conditions, data boundaries, and claim qualifiers rather than only high-level topics.
 5. Complete every section note. A section summary should explain the role that section plays in the paper's argument and preserve transitions to the next section. References or acknowledgments may use `status: excluded`.
 6. Answer every task question in the work file's `questions` array. Mark supported answers `answered` with block evidence; use `not_reported`, `cannot_determine`, or `conflicting_evidence` instead of guessing.
+
+   Only explicit `question`/`questions`/`query` values and interrogative task text are questions. Numbered workflow instructions are requirements, not questions. If `questions` is empty, do not invent one merely because the task contains numbered steps.
 7. Create concise `knowledge_points` for concepts, variables, methods, findings, limitations, and conclusions. Each statement must cite one or more exact `block_id` values. A numeric value in a note must occur in a cited source block.
 8. For a long paper, apply batches rather than editing the whole work file:
 
@@ -41,6 +43,8 @@ Create notes that preserve the paper's own section order and argument structure.
    ```
 
 10. Fix validation errors and rerun. Warnings produce `partial` and must remain visible.
+
+Before finalizing, reread the complete card and every section in paper order. Check that each section's role and transition is represented, every requested field is either supported or explicitly unresolved, and no instruction-only item was converted into a fabricated answer.
 
 ## Evidence Rules
 

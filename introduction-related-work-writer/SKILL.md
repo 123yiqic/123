@@ -2,7 +2,7 @@
 name: introduction-related-work-writer
 description: Draft a source-grounded introduction and related-work section from a manuscript and verified reference library. Use for research background, comparison-axis synthesis, gap derivation, contribution statements, citation placement, and evidence checks; do not use for generic literature summaries or ungrounded novelty claims.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   entrypoint: "scripts/prepare_writing.py"
 ---
 
@@ -47,6 +47,15 @@ Create a coherent introduction with four linked parts: background, related work,
     ```
 
 11. Repair missing evidence, unsupported numbers, or invalid citations and rerun.
+
+12. Perform a final four-pass read-back over the rendered manuscript:
+
+    - Background: one concrete problem and why it remains unresolved.
+    - Related work: at least two comparison axes with trade-offs synthesized across works.
+    - Gap: derived from cited limitations and connected to current-paper evidence.
+    - Contributions: each statement maps to a method, experiment, figure, table, or result.
+
+    Every citation marker must bind to a verified reference group, and every contribution must remain inside the scope supported by the current paper. Deliver complete prose, not an outline or a plan.
 
 ## Writing Rules
 

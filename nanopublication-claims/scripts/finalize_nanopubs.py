@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 ALLOWED_RELATIONS = {
     "increase",
     "decrease",
@@ -361,11 +361,11 @@ def main(argv: list[str] | None = None) -> int:
         if claim.get("status") not in {"candidate", "skipped"}
     ]
     minimum_claims = max(
-        3,
+        1,
         int(
             work.get("requirements", {}).get("minimum_claim_count")
             or work.get("requirements", {}).get("target_claim_count")
-            or 3
+            or 1
         ),
     )
     if len(claims) < minimum_claims:

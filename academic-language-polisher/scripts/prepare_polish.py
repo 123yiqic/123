@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 TEXT_SUFFIXES = {".txt", ".md", ".markdown", ".tex", ".json", ".docx"}
 SENTENCE_BREAK_RE = re.compile(r"(?<=[.!?。！？])\s+(?=[A-Z0-9(\[\u4e00-\u9fff])")
 NUMBER_UNIT_RE = re.compile(

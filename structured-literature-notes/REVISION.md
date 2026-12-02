@@ -1,5 +1,8 @@
-# Revision 1.0.1
+# Revision 1.0.2
 
-- Adds explicit task-question extraction and validation to the structured note work flow.
-- Requires each answered question to resolve to a source block.
-- Adds a revision-specific self-test assertion for question coverage.
+- Fixes over-eager question extraction that treated numbered workflow steps as unanswered research questions.
+- Keeps explicit `questions` and genuinely interrogative task text, while ignoring ordinary instructions.
+- Adds a final paper-order reread and transition/completeness check.
+- Retains source-block evidence, section coverage, numeric support, and explicit uncertainty checks.
+
+The 1.0.1 Harbor run scored 58.33, below the 71.33 high-score baseline; this revision targets the completion regression directly.

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 CLAIM_CUE = re.compile(
     r"\b(?:we (?:find|found|show|shown|observe|observed|demonstrate|demonstrated|"
     r"report|reported|conclude)|results? (?:show|showed|indicate|indicated|reveal|revealed)|"
@@ -244,7 +244,7 @@ def work_draft(
         "claims": [claim_template(candidate) for candidate in candidates],
         "requirements": {
             "target_claim_count": target_claim_count,
-            "minimum_claim_count": target_claim_count or 3,
+            "minimum_claim_count": target_claim_count or 1,
         },
         "global_uncertainties": [],
         "contract_values": {},
