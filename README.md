@@ -22,6 +22,18 @@ Path: `structured-literature-notes/`
 
 Builds section-aligned paper cards, section summaries, and reusable knowledge points with exact page/block evidence and numeric-support checks.
 
+### Nanopublication claims
+
+Path: `nanopublication-claims/`
+
+Converts scientific paragraphs into atomic assertions with exact source evidence and exports normalized JSON, JSON-LD, and Turtle.
+
+### Literature knowledge graph
+
+Path: `literature-knowledge-graph/`
+
+Builds a queryable, evidence-linked graph from two independent JATS/JSON papers while preserving separate source identifiers, paragraph positions, entity-alias decisions, and query evidence.
+
 ## Validation
 
 Each skill contains a `SKILL.md`, executable scripts, reference documentation, and a reproducible self-test. Run a skill's `scripts/self_test.py` after installing its Python requirements.

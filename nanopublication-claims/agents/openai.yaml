@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nanopublication Claims"
+  short_description: "Extract atomic claims with evidence and provenance"
+  default_prompt: "Convert the supplied paper into atomic nanopublications with exact evidence fragments and validated provenance."

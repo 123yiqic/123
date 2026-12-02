@@ -1,0 +1,4 @@
+interface:
+  display_name: "Literature Knowledge Graph"
+  short_description: "Build queryable, evidence-linked two-paper graphs"
+  default_prompt: "Build the graph from the supplied corpus, keep sources isolated, add alias decisions, and execute at least three evidence-backed queries."
