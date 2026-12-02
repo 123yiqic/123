@@ -1,0 +1,4 @@
+interface:
+  display_name: "Introduction Related Work Writer"
+  short_description: "Write evidence-linked introductions and related work"
+  default_prompt: "Draft background, grouped related work, a cited gap, and contributions mapped to the current paper evidence."

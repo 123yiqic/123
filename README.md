@@ -46,6 +46,12 @@ Path: `academic-citation-manager/`
 
 Audits citations and reference libraries, merges duplicate records, updates numbering, formats citations, and keeps the manuscript and bibliography synchronized.
 
+### Introduction and related-work writer
+
+Path: `introduction-related-work-writer/`
+
+Builds evidence-linked background, comparison-axis related work, a cited research gap, and contributions mapped to the current paper.
+
 ## Validation
 
 Each skill contains a `SKILL.md`, executable scripts, reference documentation, and a reproducible self-test. Run a skill's `scripts/self_test.py` after installing its Python requirements.
