@@ -1,0 +1,4 @@
+interface:
+  display_name: "Academic Language Polisher"
+  short_description: "Polish academic text with an auditable change log"
+  default_prompt: "Revise the supplied manuscript minimally while preserving claims, qualifiers, citations, and terminology, then report every sentence-level change."

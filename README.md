@@ -34,6 +34,12 @@ Path: `literature-knowledge-graph/`
 
 Builds a queryable, evidence-linked graph from two independent JATS/JSON papers while preserving separate source identifiers, paragraph positions, entity-alias decisions, and query evidence.
 
+### Academic language polisher
+
+Path: `academic-language-polisher/`
+
+Produces complete sentence-aligned academic revisions with a persistent glossary, preserved claims and protected source tokens, and a traceable change log.
+
 ## Validation
 
 Each skill contains a `SKILL.md`, executable scripts, reference documentation, and a reproducible self-test. Run a skill's `scripts/self_test.py` after installing its Python requirements.
