@@ -2,7 +2,7 @@
 name: literature-knowledge-graph
 description: Build an evidence-linked, queryable knowledge graph from two independent scientific papers supplied as JATS/JSON paragraph materials. Use for entity and relation extraction, cross-paper alias decisions, source-grounded graph construction, graph queries, and incremental updates; do not use for ungrounded topic maps or summaries.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/build_graph.py"
 ---
 
