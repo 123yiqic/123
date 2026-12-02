@@ -2,7 +2,7 @@
 name: literature-document-parser
 description: Parse scientific PDFs and fixed literature-reading cases into evidence-linked text, questions, tables, formulas, figures, and page citations. Use when a task asks to read, answer from, translate, extract parameters from, or verify a paper and its original PDF must be inspected rather than guessed.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   entrypoint: "scripts/parse_document.py"
 ---
 
@@ -28,10 +28,22 @@ Turn a supplied paper into a reviewable reading record. The parser is the eviden
 
    ```bash
    python3 /skills/weekly-skill/scripts/validate_output.py /app/output/result.json \
-     --case /input/case.json
+     --case /input/case.json --strict
    ```
 
+   The strict gate rejects unanswered questions, unresolved contract fields, unknown block citations, and evidence without a page-level locator. Do not relax `--strict` to make a submission pass; resolve the missing evidence or mark the item explicitly as `not_reported`, `cannot_determine`, or `conflicting_evidence`.
+
 7. Leave the final `result.json`, `document.md`, `document.json`, page previews, run record, and any requested editable artifacts under `/app/output`. Keep failed or partial work; identify the page or contract field that needs review.
+
+## Delivery Gate
+
+Before delivery, confirm all of the following:
+
+- `case_id` and the original `output_contract` round-trip exactly, including nested keys and container types.
+- Every task question has a reviewed status, an answer or an explicit unresolved outcome, and at least one page locator.
+- Every decisive number, symbol, negation, table cell, formula number, and citation was checked against its block or page preview.
+- `document.json` retains physical page order, page counts, empty-page coverage, table row shape, formula notation, and source hashes.
+- Strict validation exits with status `success`; any remaining uncertainty names the affected page, block, and contract/question field.
 
 ## Evidence Rules
 

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 STOPWORDS = {
     "about", "above", "after", "again", "against", "among", "also", "because",
     "been", "before", "being", "between", "both", "could", "does", "during",
@@ -371,6 +371,15 @@ def work_entry(unit: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def contract_values_skeleton(contract: Any) -> Any:
+    """Preserve the contract's nested containers while leaving values unresolved."""
+    if isinstance(contract, dict):
+        return {key: contract_values_skeleton(value) for key, value in contract.items()}
+    if isinstance(contract, list):
+        return []
+    return None
+
+
 def result_draft(
     case_id: str,
     case: Any,
@@ -381,7 +390,6 @@ def result_draft(
     parse_result: dict[str, Any],
 ) -> dict[str, Any]:
     contract = case.get("output_contract", {}) if isinstance(case, dict) else {}
-    fields = list(contract) if isinstance(contract, dict) else []
     sources = [
         {
             "kind": "pdf",
@@ -404,7 +412,7 @@ def result_draft(
         "status": "needs_translation",
         "task": task,
         "output_contract": contract,
-        "contract_values": {field: None for field in fields},
+        "contract_values": contract_values_skeleton(contract),
         "summary": {
             "source_documents": len(parse_result.get("documents", [])),
             "translation_units": len(units),

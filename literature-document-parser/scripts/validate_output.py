@@ -22,6 +22,21 @@ def unresolved(value: Any) -> bool:
     return value is None or value == "" or value == [] or value == {}
 
 
+def unresolved_paths(value: Any, path: str = "contract_values") -> list[str]:
+    if isinstance(value, dict):
+        if not value:
+            return [path]
+        found: list[str] = []
+        for key, item in value.items():
+            found.extend(unresolved_paths(item, f"{path}.{key}"))
+        return found
+    if isinstance(value, list):
+        return [path] if not value else []
+    if value is None or value == "":
+        return [path]
+    return []
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("result", help="Parser result.json")
@@ -103,6 +118,20 @@ def main(argv: list[str] | None = None) -> int:
                 errors.append(
                     f"questions[{index}].evidence[{evidence_index}] has no physical page"
                 )
+                continue
+            has_quote = bool(str(item.get("quote") or "").strip())
+            has_bbox = (
+                isinstance(item.get("bbox"), list)
+                and len(item["bbox"]) == 4
+            )
+            if not has_quote and not has_bbox:
+                message = (
+                    f"questions[{index}].evidence[{evidence_index}] has neither a quote nor a tight bbox"
+                )
+                if args.strict:
+                    errors.append(message)
+                else:
+                    warnings.append(message)
 
     original_contract = None
     if args.case:
@@ -118,11 +147,8 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(contract, dict) and not isinstance(values, dict):
         errors.append("contract_values must be an object when output_contract is an object")
     elif isinstance(contract, dict):
-        for key in contract:
-            if key not in values:
-                warnings.append(f"contract_values is missing field {key!r}")
-            elif unresolved(values[key]):
-                warnings.append(f"contract field {key!r} is unresolved")
+        for path in unresolved_paths(values):
+            warnings.append(f"contract field {path!r} is unresolved")
 
     if args.strict and warnings:
         errors.extend(f"strict: {warning}" for warning in warnings)

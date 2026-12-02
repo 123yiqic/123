@@ -1,9 +1,10 @@
-# Revision 1.0.1
+# Revision 1.0.2
 
-This revision keeps the parser behavior from the validated 1.0.0 self-test and makes the distribution boundary explicit for the Harbor skill evaluator.
+This revision strengthens the delivery gate after an infrastructure-only Harbor failure. The parser behavior and evidence model remain compatible with 1.0.1.
 
-- The installable Skill directory contains only text resources accepted by the evaluator.
-- Container build instructions, when needed, belong outside the Skill resource directory.
-- Parser source, output-contract references, evidence policy, and self-tests are unchanged.
+- Builds the draft `contract_values` skeleton recursively so nested objects and arrays retain the required output shape.
+- Adds strict validation for unanswered questions, unresolved contract fields, unknown block IDs, and evidence without a page-level locator.
+- Documents the final page-order, source-hash, protected-symbol, and uncertainty checks required before delivery.
+- Retains the verified two-column, table, formula, image-only-page, encrypted-PDF, question-evidence, and contract-preservation tests.
 
-The previous Harbor attempt failed in infrastructure before producing a scientific verdict. This revision is submitted under a new output identity so that duplicate-content protection does not discard the retry.
+The preceding Harbor attempt ended in an infrastructure trial error before a scientific verdict. This revision has a new bundle identity and includes the public GitHub link.

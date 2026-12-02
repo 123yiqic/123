@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 SCHEMA = "literature-document-parser/v1"
 HEADER_FOOTER_MARGIN = 0.12
 MIN_OCR_CHARS = 30
@@ -1207,6 +1207,15 @@ def contract_fields(contract: Any) -> list[str]:
     return []
 
 
+def contract_values_skeleton(contract: Any) -> Any:
+    """Preserve the contract's nested containers while leaving values unresolved."""
+    if isinstance(contract, dict):
+        return {key: contract_values_skeleton(value) for key, value in contract.items()}
+    if isinstance(contract, list):
+        return []
+    return None
+
+
 def result_payload(
     case: Any,
     task_text: str,
@@ -1239,7 +1248,7 @@ def result_payload(
         },
         "output_contract": contract,
         "contract_fields": expected_fields,
-        "contract_values": {field: None for field in expected_fields if isinstance(field, str)},
+        "contract_values": contract_values_skeleton(contract),
         "questions": [
             {
                 "question": question,

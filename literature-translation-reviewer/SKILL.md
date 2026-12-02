@@ -2,7 +2,7 @@
 name: literature-translation-reviewer
 description: Translate scientific papers or defined paper sections into evidence-linked bilingual text with an enforced glossary, complete paragraph coverage, and checks for numbers, units, formulas, citations, negation, hedging, and limitations. Use for scientific literature translation, bilingual review, terminology normalization, or translation QA; do not use for summaries that omit the source text.
 metadata:
-  version: "1.0.0"
+  version: "1.0.2"
   entrypoint: "scripts/prepare_translation.py"
 ---
 
@@ -47,6 +47,19 @@ Produce a faithful, reviewable translation of the actual supplied document. The 
    ```
 
 9. If validation reports an error, correct the translation work and rerun the command. A `partial` result is acceptable only when the unresolved unit/field and reason are explicit.
+
+## Delivery Gate
+
+Do not deliver until all applicable gates pass:
+
+- `summary.completed_units == summary.translation_units`; only formula units marked `not_applicable` are exempt.
+- Every `verification.checks` value is `true`, including source integrity, glossary completeness and consistency, protected tokens, relation checks, coverage, and placeholder removal.
+- Every paragraph, caption, heading, table row, citation marker, number, unit, and formula number has a page, block ID, and bbox in `result.json`.
+- Tables retain the same row and column shape as the source, and every required glossary term uses the locked target term at each occurrence.
+- Any warning is reviewed in `verification.json`. A genuine limitation is listed in `uncertainties` with its unit ID; it is never silently omitted.
+- The final `bilingual.md` contains the full source and translated unit side by side and no `[待翻译 / TODO]` marker.
+
+If the source contains unreadable OCR, an encrypted page, an image-only table, or a formula that cannot be transcribed, preserve the locator and mark the affected unit `cannot_translate` with a concrete reason.
 
 ## Translation Rules
 
