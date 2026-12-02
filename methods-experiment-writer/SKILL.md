@@ -2,7 +2,7 @@
 name: methods-experiment-writer
 description: Write reproducible methods and experimental setup sections from actual code, configuration, logs, data descriptions, and manuscript materials. Use for executable method steps, parameters, data splits, environments, seeds, repetitions, baselines, metrics, reproducibility checklists, and concrete limitations; do not invent missing experimental values.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/prepare_experiments.py"
 ---
 
@@ -26,7 +26,7 @@ Turn scattered experimental artifacts into an auditable methods section. Every p
 6. Populate the parameter table with name, value, unit, object/scope, and one source evidence ID. Every number must exist in the cited source text.
 7. Describe the experimental setup separately:
 
-   - dataset name, version, size, preprocessing, split, and purpose;
+   - dataset name, source, version, size, preprocessing, split, and purpose;
    - hardware, software versions, random seeds, repetitions, and commands;
    - baseline names, versions, comparison conditions, and metrics.
 
@@ -59,6 +59,9 @@ Turn scattered experimental artifacts into an auditable methods section. Every p
 
 Read [references/methods_schema.md](references/methods_schema.md) for the work structure. Read [references/reproducibility_policy.md](references/reproducibility_policy.md) for evidence and missing-value handling.
 
+Validate explicit data splits as a reproducible partition and record any
+missing source/size fields as review items rather than inventing values.
+
 ## Outputs
 
 - `result.json`: complete methods section, structured experiment matrix, verification, and contract fields;
@@ -67,6 +70,9 @@ Read [references/methods_schema.md](references/methods_schema.md) for the work s
 - `parameter_table.csv`: traceable parameter values;
 - `reproducibility_checklist.md`: checklist with source evidence;
 - `verification.json`: parameter, step, split, command, metric, and numeric-support checks.
+
+The finalizer also checks percentage splits sum to 100 when all split values
+are expressed as percentages.
 
 ## Minimal Example
 

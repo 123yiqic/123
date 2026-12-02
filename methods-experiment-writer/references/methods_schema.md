@@ -20,7 +20,7 @@
 
 ## Dataset
 
-`data_id`, `name`, `version`, `size`, `preprocessing`, `split`, `usage`, and `evidence_ids` are required.
+`data_id`, `name`, `source`, `version`, `size`, `preprocessing`, `split`, `usage`, and `evidence_ids` are required. If source or size is not reported, mark it explicitly as unresolved.
 
 ## Environment
 

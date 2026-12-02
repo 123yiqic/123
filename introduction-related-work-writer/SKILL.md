@@ -2,7 +2,7 @@
 name: introduction-related-work-writer
 description: Draft a source-grounded introduction and related-work section from a manuscript and verified reference library. Use for research background, comparison-axis synthesis, gap derivation, contribution statements, citation placement, and evidence checks; do not use for generic literature summaries or ungrounded novelty claims.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/prepare_writing.py"
 ---
 

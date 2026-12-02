@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -60,6 +61,8 @@ def compile_project(
     actual_engine = engine
     tectonic = shutil.which("tectonic")
     direct = shutil.which(engine)
+    if engine == "tectonic":
+        direct = None
     if direct:
         for index in range(max(1, passes)):
             commands.append(
@@ -75,10 +78,11 @@ def compile_project(
             if index == 0:
                 aux = build_dir / (main_file.stem + ".aux")
                 if any(project.rglob("*.bib")):
+                    bib_argument = str((build_dir / main_file.stem).relative_to(project))
                     commands.append(
-                        [shutil.which("biber") or "biber", main_file.stem]
+                        [shutil.which("biber") or "biber", bib_argument]
                         if "biblatex" in main_file.read_text(encoding="utf-8-sig")
-                        else [shutil.which("bibtex") or "bibtex", main_file.stem]
+                        else [shutil.which("bibtex") or "bibtex", bib_argument]
                     )
     elif tectonic:
         actual_engine = "tectonic"
@@ -206,9 +210,36 @@ def main() -> int:
         args.timeout,
         build_dir,
     )
+    if exit_code != 0 and actual_engine != "tectonic" and shutil.which("tectonic"):
+        fallback_engine, fallback_code, fallback_runs, fallback_transcript = compile_project(
+            project,
+            main_file,
+            "tectonic",
+            max(1, min(args.passes, 5)),
+            args.timeout,
+            build_dir,
+        )
+        actual_engine = fallback_engine
+        exit_code = fallback_code
+        runs.extend(
+            [{"fallback_from": engine, **run} for run in fallback_runs]
+        )
+        transcript += "\n--- Tectonic fallback ---\n" + fallback_transcript
     log_path = build_dir / (main_file.stem + ".log")
     log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
     diagnostics = parse_compile_log(log_text + "\n" + transcript, project)
+    unresolved_messages = [
+        item
+        for item in diagnostics["warnings"]
+        if re.search(
+            r"(?:undefined references|Citation .* undefined|Reference .* undefined)",
+            item.get("message", ""),
+            re.I,
+        )
+    ]
+    diagnostics["errors"].extend(
+        [{"message": item["message"], "kind": "unresolved_cross_reference"} for item in unresolved_messages]
+    )
     static_validation, static_errors, static_warnings = validate_source(project, main_file)
     pdf_path = build_dir / (main_file.stem + ".pdf")
     pdf_valid = False

@@ -1,0 +1,1 @@
+# No third-party runtime dependencies; the skill uses the Python standard library.

@@ -2,7 +2,7 @@
 name: latex-manuscript-builder
 description: Edit, diagnose, compile, and verify scientific LaTeX projects with templates, equations, tables, labels, citations, bibliographies, compiler logs, multi-pass builds, and rendered PDF previews. Use when asked to write or repair LaTeX, adapt a manuscript to a journal/conference template, fix compile errors, or deliver editable source plus PDF.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   entrypoint: "scripts/prepare_latex.py"
 ---
 
@@ -50,6 +50,8 @@ Work on a project copy, preserve editable source, compile with shell escape disa
 - Every `\ref`, `\eqref`, `\autoref`, and citation key must resolve.
 - Run enough passes for labels, citations, and bibliography convergence.
 - Do not use shell escape or run untrusted code through TeX.
+- If the requested engine fails and Tectonic is available, retry through the
+  compatible XeTeX path and record the fallback in the build report.
 - Do not deliver a screenshot or extracted PDF as the only result; include editable `.tex` and assets.
 
 Read [references/latex_build_schema.md](references/latex_build_schema.md) for work/output fields. Read [references/compiler_troubleshooting.md](references/compiler_troubleshooting.md) when compilation fails or warnings remain.
@@ -62,6 +64,8 @@ Read [references/latex_build_schema.md](references/latex_build_schema.md) for wo
 - `compile.log` and `compile_report.json`: actual compiler commands, exit codes, and diagnostics;
 - `result.json`: source, PDF, verification, changes, uncertainty, and contract fields;
 - `verification.json`: labels, references, citations, inputs, compiler, and PDF checks.
+
+Unresolved labels or citation keys remain errors even if a PDF file was emitted.
 
 ## Failure Handling
 

@@ -177,6 +177,26 @@ def main() -> int:
             evidence_text,
             f"data.{dataset.get('data_id')}",
         )
+        percentages = [
+            float(value)
+            for value in re.findall(r"(\d+(?:\.\d+)?)\s*%", str(dataset.get("split", "")))
+        ]
+        if percentages and abs(sum(percentages) - 100.0) > 1e-6:
+            checks["data"] = False
+            errors.append(
+                {
+                    "code": "data_split_does_not_sum_to_100",
+                    "data_id": dataset.get("data_id"),
+                    "sum_percent": sum(percentages),
+                }
+            )
+        if str(dataset.get("size", "")).strip() in {"", "not reported", "unknown"}:
+            warnings.append(
+                {
+                    "code": "dataset_size_not_reported",
+                    "data_id": dataset.get("data_id"),
+                }
+            )
 
     environment = work.get("environment", {})
     for field in ("hardware", "software", "repetitions"):
