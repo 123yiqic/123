@@ -58,6 +58,12 @@ Path: `methods-experiment-writer/`
 
 Builds reproducible methods and experimental setup sections from real code, configuration, logs, data descriptions, and manuscript evidence.
 
+### LaTeX manuscript builder
+
+Path: `latex-manuscript-builder/`
+
+Edits, compiles, diagnoses, and verifies scientific LaTeX projects while delivering editable source, PDF previews, and compiler evidence.
+
 ## Validation
 
 Each skill contains a `SKILL.md`, executable scripts, reference documentation, and a reproducible self-test. Run a skill's `scripts/self_test.py` after installing its Python requirements.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Latex Manuscript Builder"
+  short_description: "Edit, compile, and verify LaTeX manuscripts"
+  default_prompt: "Repair and compile the supplied LaTeX project, preserve editable source, and deliver a verified PDF with page previews."
